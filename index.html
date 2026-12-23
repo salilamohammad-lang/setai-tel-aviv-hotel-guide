@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Setai Tel Aviv — Front Desk Room Guide</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Heebo (Hebrew), Inter (Latin/Numbers), Roboto (Cyrillic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Firebase Compat SDK v10.12.2 -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'Inter', 'Roboto', 'sans-serif'],
+            num: ['Inter', 'Heebo', 'sans-serif']
+          },
+          colors: {
+            navy: '#0f172a',
+            surface: '#111827',
+            charcoal: '#1e293b',
+            gold: '#c5a059',
+            goldLight: '#dfc07f',
+            goldDark: '#9e7c38'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 55%, #070b14 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    [dir="ltr"] .modal-close-pos {
+      right: 1rem;
+      left: auto;
+    }
+    [dir="rtl"] .modal-close-pos {
+      left: 1rem;
+      right: auto;
+    }
+    [dir="ltr"] .search-icon-pos {
+      left: 0.875rem;
+      right: auto;
+    }
+    [dir="rtl"] .search-icon-pos {
+      right: 0.875rem;
+      left: auto;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased pb-16 selection:bg-gold/30 selection:text-goldLight">
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-navy/95 backdrop-blur-lg shadow-lg shadow-black/25">
+    <div class="max-w-7xl mx-auto px-4 py-3 space-y-3">
+      <!-- Top Row: Brand + Sync Status + 4-Language Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-goldLight to-goldDark text-navy flex items-center justify-center shadow-lg shadow-gold/25 shrink-0">
+            <i class="fa-solid fa-hotel text-lg"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight tracking-tight flex flex-wrap items-center gap-2">
+              <span>The Setai Tel Aviv</span>
+              <span id="hdrSubtitle" class="text-gold font-semibold text-sm sm:text-base"></span>
+            </h1>
+            <div class="flex flex-wrap items-center gap-2 mt-0.5">
+              <p id="hdrTagline" class="text-[11px] sm:text-xs text-slate-400"></p>
+              <!-- Live Cloud Sync Status Badge -->
+              <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="syncText">Connecting...</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-Language Switcher (HE / EN / RU / FR) -->
+        <div class="flex items-center bg-charcoal/90 border border-white/10 rounded-xl p-1 gap-1 shadow-inner" role="group" aria-label="Language Switcher">
+          <button type="button" data-lang="he" class="lang-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition">עב</button>
+          <button type="button" data-lang="en" class="lang-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition">EN</button>
+          <button type="button" data-lang="ru" class="lang-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition">RU</button>
+          <button type="button" data-lang="fr" class="lang-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition">FR</button>
+        </div>
+      </div>
+
+      <!-- Bottom Row: 5 Modal Action Buttons -->
+      <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" data-modal-target="taxiModal" class="open-modal-btn shrink-0 px-3 py-2 rounded-xl bg-charcoal hover:bg-slate-700 border border-white/10 hover:border-gold/50 text-xs sm:text-sm font-medium text-slate-100 transition flex items-center gap-2">
+          <i class="fa-solid fa-taxi text-gold"></i>
+          <span data-i18n="btnTaxi"></span>
+        </button>
+        <button type="button" data-modal-target="hoursModal" class="open-modal-btn shrink-0 px-3 py-2 rounded-xl bg-charcoal hover:bg-slate-700 border border-white/10 hover:border-gold/50 text-xs sm:text-sm font-medium text-slate-100 transition flex items-center gap-2">
+          <i class="fa-solid fa-clock text-gold"></i>
+          <span data-i18n="btnHours"></span>
+        </button>
+        <button type="button" data-modal-target="notesModal" class="open-modal-btn shrink-0 px-3 py-2 rounded-xl bg-charcoal hover:bg-slate-700 border border-white/10 hover:border-gold/50 text-xs sm:text-sm font-medium text-slate-100 transition flex items-center gap-2">
+          <i class="fa-solid fa-circle-info text-gold"></i>
+          <span data-i18n="btnNotes"></span>
+        </button>
+        <button type="button" data-modal-target="connectingModal" class="open-modal-btn shrink-0 px-3 py-2 rounded-xl bg-charcoal hover:bg-slate-700 border border-white/10 hover:border-gold/50 text-xs sm:text-sm font-medium text-slate-100 transition flex items-center gap-2">
+          <i class="fa-solid fa-door-open text-gold"></i>
+          <span data-i18n="btnConnecting"></span>
+        </button>
+        <button type="button" data-modal-target="sizesModal" class="open-modal-btn shrink-0 px-3 py-2 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/45 text-xs sm:text-sm font-semibold text-goldLight transition flex items-center gap-2">
+          <i class="fa-solid fa-ruler-combined"></i>
+          <span data-i18n="btnSizes"></span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="max-w-7xl mx-auto px-4 pt-6 space-y-5">
+
+    <!-- Search Bar -->
+    <section class="max-w-3xl mx-auto">
+      <div class="glass-card rounded-2xl p-2 border border-gold/30 focus-within:border-gold/80 transition shadow-xl shadow-black/30 flex items-center gap-2">
+        <div class="w-11 h-11 rounded-xl bg-gold/15 text-gold flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-magnifying-glass text-lg"></i>
+        </div>
+        <input
+          id="roomSearchInput"
+          type="text"
+          inputmode="search"
+          class="w-full bg-transparent text-white placeholder-slate-400 text-sm sm:text-base font-medium focus:outline-none px-1"
+          autocomplete="off"
+        />
+        <button
+          id="clearRoomSearchBtn"
+          type="button"
+          class="hidden w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center transition shrink-0"
+          aria-label="Clear search"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- Filter Chips & Dropdowns -->
+    <section class="space-y-3">
+      <!-- Quick Toggle Filter Chips -->
+      <div id="filterChipsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" data-chip="all" class="filter-chip shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center gap-1.5">
+          <span data-i18n="chipAll"></span>
+        </button>
+        <button type="button" data-chip="warning" class="filter-chip shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-rose-400"></i>
+          <span data-i18n="chipWarning"></span>
+        </button>
+        <button type="button" data-chip="recommended" class="filter-chip shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center gap-1.5">
+          <i class="fa-solid fa-star text-emerald-400"></i>
+          <span data-i18n="chipBest"></span>
+        </button>
+        <button type="button" data-chip="custom" class="filter-chip shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center gap-1.5">
+          <i class="fa-solid fa-note-sticky text-amber-400"></i>
+          <span data-i18n="chipCustom"></span>
+        </button>
+        <button type="button" data-chip="connecting" class="filter-chip shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center gap-1.5">
+          <i class="fa-solid fa-door-open text-sky-400"></i>
+          <span data-i18n="chipConnecting"></span>
+        </button>
+        <button type="button" data-chip="balcony" class="filter-chip shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center gap-1.5">
+          <i class="fa-solid fa-sun text-amber-300"></i>
+          <span data-i18n="chipBalcony"></span>
+        </button>
+        <button type="button" data-chip="sea" class="filter-chip shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center gap-1.5">
+          <i class="fa-solid fa-water text-cyan-400"></i>
+          <span data-i18n="chipSea"></span>
+        </button>
+      </div>
+
+      <!-- Floor & Category Selectors -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="glass-card rounded-2xl px-3.5 py-2.5 border border-white/10 flex items-center gap-3">
+          <label for="floorSelect" class="text-xs font-semibold text-gold shrink-0" data-i18n="labelFloor"></label>
+          <select id="floorSelect" class="w-full bg-navy text-white text-sm rounded-xl px-3 py-1.5 border border-white/10 focus:outline-none focus:border-gold"></select>
+        </div>
+
+        <div class="glass-card rounded-2xl px-3.5 py-2.5 border border-white/10 flex items-center gap-3">
+          <label for="categorySelect" class="text-xs font-semibold text-gold shrink-0" data-i18n="labelCategory"></label>
+          <select id="categorySelect" class="w-full bg-navy text-white text-sm rounded-xl px-3 py-1.5 border border-white/10 focus:outline-none focus:border-gold"></select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Bar -->
+    <div class="flex items-center justify-between px-1">
+      <p class="text-sm text-slate-400">
+        <span data-i18n="showingPrefix"></span>
+        <span id="resultsCount" class="font-bold text-goldLight font-num mx-1">0</span>
+        <span data-i18n="showingSuffix"></span>
+      </p>
+      <button id="resetFiltersBtn" type="button" class="hidden text-xs text-slate-300 hover:text-goldLight underline transition" data-i18n="resetFilters"></button>
+    </div>
+
+    <!-- Rooms Grid -->
+    <section id="roomsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+
+    <!-- Empty State -->
+    <section id="emptyState" class="hidden glass-card rounded-3xl border border-white/10 py-14 px-6 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-white/5 text-slate-400 flex items-center justify-center mb-3">
+        <i class="fa-solid fa-bed text-2xl"></i>
+      </div>
+      <h2 class="text-lg font-bold text-white mb-1" data-i18n="emptyTitle"></h2>
+      <p class="text-sm text-slate-400 mb-4" data-i18n="emptyDesc"></p>
+      <button id="emptyResetBtn" type="button" class="px-5 py-2.5 rounded-xl bg-gold hover:bg-goldLight text-navy font-bold text-sm transition" data-i18n="emptyBtn"></button>
+    </section>
+  </main>
+
+  <!-- ===================== MODALS ===================== -->
+
+  <!-- 1. Taxi Tariff Modal -->
+  <div id="taxiModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-charcoal border border-gold/35 w-full max-w-2xl rounded-3xl p-5 sm:p-6 shadow-2xl relative max-h-[90vh] flex flex-col">
+      <button type="button" data-close-modal="taxiModal" class="close-modal-btn modal-close-pos absolute top-4 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center transition" aria-label="Close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="flex items-center gap-3 mb-4 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gold/15 text-gold flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-taxi text-lg"></i>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-white" data-i18n="taxiTitle"></h2>
+          <p class="text-xs text-slate-400" data-i18n="taxiSub"></p>
+        </div>
+      </div>
+
+      <div class="relative mb-3 shrink-0">
+        <i class="fa-solid fa-magnifying-glass text-gold/80 text-sm search-icon-pos absolute top-1/2 -translate-y-1/2"></i>
+        <input
+          id="taxiSearchInput"
+          type="text"
+          class="w-full bg-navy text-white placeholder-slate-400 text-sm rounded-xl px-10 py-2.5 border border-white/10 focus:outline-none focus:border-gold"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="overflow-y-auto rounded-2xl border border-white/10 bg-navy/60 flex-1">
+        <table class="w-full text-sm">
+          <thead class="sticky top-0 bg-slate-800 text-gold text-xs border-b border-white/10">
+            <tr>
+              <th class="px-4 py-3 font-semibold text-start" data-i18n="taxiColDest"></th>
+              <th class="px-4 py-3 font-semibold text-center" data-i18n="taxiColPrice"></th>
+              <th class="px-4 py-3 font-semibold text-center" data-i18n="taxiColComm"></th>
+            </tr>
+          </thead>
+          <tbody id="taxiTableBody" class="divide-y divide-white/5 text-slate-200"></tbody>
+        </table>
+      </div>
+
+      <div class="mt-4 shrink-0 rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3.5 text-xs sm:text-sm text-amber-200 leading-relaxed flex items-start gap-2.5">
+        <i class="fa-solid fa-clock text-amber-400 mt-0.5 shrink-0"></i>
+        <p id="taxiPolicyText"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Opening Hours Modal -->
+  <div id="hoursModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-charcoal border border-gold/35 w-full max-w-lg rounded-3xl p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button type="button" data-close-modal="hoursModal" class="close-modal-btn modal-close-pos absolute top-4 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center transition" aria-label="Close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 rounded-xl bg-gold/15 text-gold flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-clock text-lg"></i>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-white" data-i18n="hoursTitle"></h2>
+          <p class="text-xs text-slate-400" data-i18n="hoursSub"></p>
+        </div>
+      </div>
+      <div id="hoursContent" class="space-y-2.5 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- 3. Important Notes Modal -->
+  <div id="notesModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-charcoal border border-gold/35 w-full max-w-lg rounded-3xl p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button type="button" data-close-modal="notesModal" class="close-modal-btn modal-close-pos absolute top-4 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center transition" aria-label="Close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 rounded-xl bg-gold/15 text-gold flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-circle-info text-lg"></i>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-white" data-i18n="notesTitle"></h2>
+          <p class="text-xs text-slate-400" data-i18n="notesSub"></p>
+        </div>
+      </div>
+      <div id="notesContent" class="space-y-3 text-sm leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- 4. Connecting Doors Modal -->
+  <div id="connectingModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-charcoal border border-gold/35 w-full max-w-lg rounded-3xl p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button type="button" data-close-modal="connectingModal" class="close-modal-btn modal-close-pos absolute top-4 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center transition" aria-label="Close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-door-open text-lg"></i>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-white" data-i18n="connTitle"></h2>
+          <p class="text-xs text-slate-400" data-i18n="connSub"></p>
+        </div>
+      </div>
+      <div id="connectingContent" class="space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- 5. Room Sizes Modal -->
+  <div id="sizesModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-charcoal border border-gold/35 w-full max-w-lg rounded-3xl p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button type="button" data-close-modal="sizesModal" class="close-modal-btn modal-close-pos absolute top-4 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center transition" aria-label="Close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 rounded-xl bg-gold/15 text-gold flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-ruler-combined text-lg"></i>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-white" data-i18n="sizesTitle"></h2>
+          <p class="text-xs text-slate-400" data-i18n="sizesSub"></p>
+        </div>
+      </div>
+      <div id="sizesContent" class="divide-y divide-white/10 rounded-2xl overflow-hidden border border-white/10 bg-navy/60 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ===================== APPLICATION SCRIPT ===================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- 1. FIREBASE CONFIGURATION & INIT ----------
+      const projectId = 'front-desk-guide';
+      const firebaseConfig = {
+        apiKey: 'AIzaSyAMSPRxL3hXvX3KeC-pleUalCWvZyc0bWQ',
+        authDomain: projectId + '.firebaseapp.com',
+        projectId: projectId,
+        storageBucket: projectId + '.firebasestorage.app',
+        messagingSenderId: '539393165442',
+        appId: '1:539393165442:web:7c3be26c2e67605f888c9b',
+        measurementId: 'G-FWEHYGK1GE'
+      };
+
+      let db = null;
+      let syncStatus = 'connecting'; // 'connecting' | 'online' | 'offline'
+
+      // ---------- 2. 4-LANGUAGE DICTIONARY (HE / EN / RU / FR) ----------
+      const I18N = {
+        he: {
+          dir: 'rtl',
+          lang: 'he',
+          hdrSubtitle: '— מדריך חדרים וקבלה',
+          hdrTagline: 'חיפוש מהיר, הערות מסונכרנות בענן ומידע חיוני למשמרת',
+          syncConnecting: 'מתחבר לענן...',
+          syncOnline: 'מסונכרן לענן (חי)',
+          syncOffline: 'מצב מקומי (אופליין)',
+          btnTaxi: 'מחירון מוניות',
+          btnHours: 'שעות פתיחה',
+          btnNotes: 'מידע ודגשים',
+          btnConnecting: 'דלתות מקשרות',
+          btnSizes: 'גדלי חדרים',
+          searchPlaceholder: 'חפש מספר חדר (למשל 334, 449, 646), נוף, הערה או קטגוריה...',
+          chipAll: 'הכל',
+          chipWarning: 'תקלות / אזהרות',
+          chipBest: 'מומלצים לשדרוג',
+          chipCustom: 'עם הערה אישית',
+          chipConnecting: 'דלת מקשרת',
+          chipBalcony: 'מרפסת',
+          chipSea: 'נוף לים',
+          labelFloor: 'קומה:',
+          allFloors: 'כל הקומות (1–7)',
+          floorWord: 'קומה',
+          labelCategory: 'קטגוריה:',
+          allCategories: 'כל הקטגוריות',
+          showingPrefix: 'מוצגים',
+          showingSuffix: 'חדרים',
+          resetFilters: 'איפוס כל הסינונים',
+          emptyTitle: 'לא נמצאו חדרים תואמים',
+          emptyDesc: 'נסה לחפש מספר חדר אחר או לאפס את הסינונים.',
+          emptyBtn: 'הצג את כל החדרים',
+          cardSize: 'גודל',
+          cardView: 'נוף:',
+          badgeWarning: 'אזהרה',
+          badgeBest: 'מומלץ',
+          badgeBalcony: 'מרפסת',
+          badgeSea: 'ים',
+          noteLabel: 'הערת צוות (ענן)',
+          noteEditTitle: 'עריכת הערת צוות (מסונכרן לכל המכשירים):',
+          notePlaceholder: 'למשל: מזגן מרעיש, מחכה לתיקון, VIP...',
+          noteAdd: 'הוסף הערה',
+          noteEdit: 'ערוך הערה',
+          noteSave: 'שמור',
+          noteCancel: 'ביטול',
+          noteDelete: 'מחק',
+          taxiTitle: 'מחירון מוניות (Standard Taxi)',
+          taxiSub: 'עד 4 נוסעים מתל אביב | המחירים בש״ח וכוללים מע״מ',
+          taxiSearchPlaceholder: 'חפש יעד בעברית, אנגלית, רוסית או צרפתית...',
+          taxiColDest: 'יעד (מתל אביב)',
+          taxiColPrice: 'מחיר מלא',
+          taxiColComm: 'עמלה',
+          taxiEmpty: 'לא נמצא יעד תואם',
+          taxiPolicy: '<strong>זמן המתנה:</strong> 150 ₪ לשעה. <strong>איסוף מנתב״ג:</strong> שעת המתנה ראשונה ללא תשלום מרגע נחיתת הטיסה; כל שעה נוספת תחויב ב-150 ₪.',
+          hoursTitle: 'שעות פתיחה ומחירים',
+          hoursSub: 'מתקני המלון, מסעדות ובר',
+          hoursItems: [
+            { title: 'ספא (טלפונים)', value: '09:00–17:00', color: 'text-goldLight' },
+            { title: 'מתקני ספא', value: '09:00–19:00', color: 'text-goldLight' },
+            { title: 'מסעדת Japoon / Ocean Grill', value: '18:30–23:00', color: 'text-goldLight' },
+            { title: 'בר הקישלא', sub: [['ארוחות ושתייה', '12:00–22:00'], ['שתייה בלבד', '22:00–23:00']] },
+            { title: 'בית הכנסת וחדר הכושר', value: 'פתוחים 24/7', color: 'text-emerald-400' },
+            { title: 'ארוחת שבת', value: '18:30–21:00', meta: 'עלות: 570 ₪ לאדם', goldBorder: true },
+            { title: 'ארוחת בוקר', sub: [['יום רגיל', '07:00–10:30'], ['שבת', '07:00–11:00']], meta: 'עלות: 210 ₪ לאדם', goldBorder: true }
+          ],
+          notesTitle: 'מידע ודגשים לקבלה',
+          notesSub: 'נהלים חשובים לזכור במשמרת',
+          notesItems: [
+            'מע"מ בנפרד לכל חשבון של חדר כשההזמנה היא דרך סוכן.',
+            'אקספדיה (Expedia), בוקינג (Booking) ואמריקן אקספרס (American Express) — לשדרג במידה ויש זמינות.',
+            'עזיבה מאוחרת ביום שבת עולה <strong class="text-goldLight">500 ₪</strong> עד השעה <strong class="text-goldLight font-num">18:00</strong>. ביום רגיל — יש לבדוק עם מנהל.'
+          ],
+          connTitle: 'דלתות מקשרות ודלתות גבול',
+          connSub: 'לחץ על זוג חדרים כדי לחפש אותו מיד',
+          connHeading: 'דלת מקשרת (Connecting)',
+          boundaryHeading: 'דלת גבול (Boundary Doors)',
+          connBestTag: 'מרפסת — הכי טוב למשפחות',
+          connPresTag: 'סוויטה נשיאותית (646)',
+          sizesTitle: 'טבלת גדלי חדרים',
+          sizesSub: 'מידות במ"ר (m²) לפי קטגוריה',
+          cats: {
+            'SUPERIOR': 'Superior (27 מ"ר)',
+            'DELUXE': 'Deluxe (28–29 מ"ר)',
+            'EXECUTIVE FAMILY': 'Executive Family (30 מ"ר)',
+            'EXECUTIVE BALCONY': 'Executive Balcony (30 מ"ר)',
+            'PREMIUM': 'Premium (30 מ"ר)',
+            'PREMIUM PLUS': 'Premium Plus (32 מ"ר)',
+            'SUITES': 'Suites (42–55 מ"ר)',
+            'PRESIDENTIAL SUITE': 'סוויטה נשיאותית (130 מ"ר)',
+            'OCEAN SUITE': 'Ocean Suite (קומה 7)'
+          },
+          sqmUnit: 'מ"ר',
+          noBathtubBadge: 'אין אמבטיה (מקלחת בלבד)',
+          views: {
+            pool: 'נוף לבריכה',
+            fullSea: 'נוף מלא לים',
+            patio: 'נוף לפטיו'
+          }
+        },
+        en: {
+          dir: 'ltr',
+          lang: 'en',
+          hdrSubtitle: '— Front Desk Guide',
+          hdrTagline: 'Instant room search, cloud-synced notes & shift info',
+          syncConnecting: 'Connecting...',
+          syncOnline: 'Cloud Synced (Live)',
+          syncOffline: 'Local Only (Offline)',
+          btnTaxi: 'Taxi Tariff',
+          btnHours: 'Opening Hours',
+          btnNotes: 'Important Notes',
+          btnConnecting: 'Connecting Doors',
+          btnSizes: 'Room Sizes',
+          searchPlaceholder: 'Search room # (e.g. 334, 449, 646), view, note, or category...',
+          chipAll: 'All',
+          chipWarning: 'Warnings / Issues',
+          chipBest: 'Recommended / Best',
+          chipCustom: 'With Staff Note',
+          chipConnecting: 'Connecting',
+          chipBalcony: 'Balcony',
+          chipSea: 'Sea View',
+          labelFloor: 'Floor:',
+          allFloors: 'All Floors (1–7)',
+          floorWord: 'Floor',
+          labelCategory: 'Category:',
+          allCategories: 'All Categories',
+          showingPrefix: 'Showing',
+          showingSuffix: 'rooms',
+          resetFilters: 'Reset all filters',
+          emptyTitle: 'No matching rooms found',
+          emptyDesc: 'Try searching a different room number or resetting filters.',
+          emptyBtn: 'Show all rooms',
+          cardSize: 'Size',
+          cardView: 'View:',
+          badgeWarning: 'Warning',
+          badgeBest: 'Best',
+          badgeBalcony: 'Balcony',
+          badgeSea: 'Sea View',
+          noteLabel: 'Staff Note (Cloud)',
+          noteEditTitle: 'Edit staff note (synced to all devices):',
+          notePlaceholder: 'e.g. AC noisy, maintenance pending, VIP...',
+          noteAdd: 'Add note',
+          noteEdit: 'Edit note',
+          noteSave: 'Save',
+          noteCancel: 'Cancel',
+          noteDelete: 'Delete',
+          taxiTitle: 'Taxi Tariff (Standard Taxi)',
+          taxiSub: 'Up to 4 passengers from Tel Aviv | Prices in NIS incl. VAT',
+          taxiSearchPlaceholder: 'Search destination in EN, HE, RU, or FR...',
+          taxiColDest: 'Destination (From Tel Aviv)',
+          taxiColPrice: 'Total Price',
+          taxiColComm: 'Commission',
+          taxiEmpty: 'No matching destination found',
+          taxiPolicy: '<strong>Waiting Time:</strong> 150 NIS / hr. <strong>Airport Pickup (TLV):</strong> Includes up to 1 hour complimentary waiting from flight landing; each additional hour is billed at 150 NIS.',
+          hoursTitle: 'Opening Hours & Prices',
+          hoursSub: 'Hotel facilities, restaurants & bar',
+          hoursItems: [
+            { title: 'Spa (Phones)', value: '09:00–17:00', color: 'text-goldLight' },
+            { title: 'Spa Facilities', value: '09:00–19:00', color: 'text-goldLight' },
+            { title: 'Japoon / Ocean Grill Restaurant', value: '18:30–23:00', color: 'text-goldLight' },
+            { title: 'Kishle Bar', sub: [['Food & Drinks', '12:00–22:00'], ['Drinks only', '22:00–23:00']] },
+            { title: 'Synagogue & Gym', value: 'Open 24/7', color: 'text-emerald-400' },
+            { title: 'Shabbat Dinner', value: '18:30–21:00', meta: 'Price: 570 NIS per person', goldBorder: true },
+            { title: 'Breakfast', sub: [['Weekdays', '07:00–10:30'], ['Saturday', '07:00–11:00']], meta: 'Price: 210 NIS per person', goldBorder: true }
+          ],
+          notesTitle: 'Important Front Desk Notes',
+          notesSub: 'Key procedures to remember on shift',
+          notesItems: [
+            'VAT must be billed separately per room invoice for travel agent bookings.',
+            'Expedia, Booking, and American Express: upgrade subject to availability.',
+            'Late check-out on Saturday costs <strong class="text-goldLight">500 NIS</strong> until <strong class="text-goldLight font-num">18:00</strong>. On weekdays, check with manager.'
+          ],
+          connTitle: 'Connecting & Boundary Doors',
+          connSub: 'Click any room pair to search it immediately',
+          connHeading: 'Connecting Doors',
+          boundaryHeading: 'Boundary Doors',
+          connBestTag: 'PLUS BALCONY — best for families',
+          connPresTag: 'Presidential Suite (646)',
+          sizesTitle: 'Room Sizes Table',
+          sizesSub: 'Dimensions in square meters (m²)',
+          cats: {
+            'SUPERIOR': 'Superior (27 m²)',
+            'DELUXE': 'Deluxe (28–29 m²)',
+            'EXECUTIVE FAMILY': 'Executive Family (30 m²)',
+            'EXECUTIVE BALCONY': 'Executive Balcony (30 m²)',
+            'PREMIUM': 'Premium (30 m²)',
+            'PREMIUM PLUS': 'Premium Plus (32 m²)',
+            'SUITES': 'Suites (42–55 m²)',
+            'PRESIDENTIAL SUITE': 'Presidential Suite (130 m²)',
+            'OCEAN SUITE': 'Ocean Suite (7th Floor)'
+          },
+          sqmUnit: 'm²',
+          noBathtubBadge: 'No bathtub (shower only)',
+          views: {
+            pool: 'Pool View',
+            fullSea: 'Full Sea View',
+            patio: 'Patio View'
+          }
+        },
+        ru: {
+          dir: 'ltr',
+          lang: 'ru',
+          hdrSubtitle: '— Справочник ресепшн',
+          hdrTagline: 'Быстрый поиск номеров, облачные заметки и информация для смены',
+          syncConnecting: 'Подключение...',
+          syncOnline: 'Синхронизировано (Онлайн)',
+          syncOffline: 'Локально (Офлайн)',
+          btnTaxi: 'Тарифы на такси',
+          btnHours: 'Часы работы',
+          btnNotes: 'Важная информация',
+          btnConnecting: 'Смежные номера',
+          btnSizes: 'Размеры номеров',
+          searchPlaceholder: 'Поиск по номеру (напр. 334, 449, 646), виду, заметке или категории...',
+          chipAll: 'Все',
+          chipWarning: 'Проблемы / Внимание',
+          chipBest: 'Лучшие / Апгрейд',
+          chipCustom: 'С заметкой персонала',
+          chipConnecting: 'Смежные',
+          chipBalcony: 'Балкон',
+          chipSea: 'Вид на море',
+          labelFloor: 'Этаж:',
+          allFloors: 'Все этажи (1–7)',
+          floorWord: 'Этаж',
+          labelCategory: 'Категория:',
+          allCategories: 'Все категории',
+          showingPrefix: 'Показано',
+          showingSuffix: 'номеров',
+          resetFilters: 'Сбросить все фильтры',
+          emptyTitle: 'Номера не найдены',
+          emptyDesc: 'Попробуйте другой номер комнаты или сбросьте фильтры.',
+          emptyBtn: 'Показать все номера',
+          cardSize: 'Площадь',
+          cardView: 'Вид:',
+          badgeWarning: 'Внимание',
+          badgeBest: 'Лучший',
+          badgeBalcony: 'Балкон',
+          badgeSea: 'Море',
+          noteLabel: 'Заметка (Облако)',
+          noteEditTitle: 'Редактировать заметку (синхронизируется для всех):',
+          notePlaceholder: 'Напр.: шумит кондиционер, ждёт ремонта, VIP...',
+          noteAdd: 'Добавить заметку',
+          noteEdit: 'Изменить заметку',
+          noteSave: 'Сохранить',
+          noteCancel: 'Отмена',
+          noteDelete: 'Удалить',
+          taxiTitle: 'Тарифы на такси (Standard Taxi)',
+          taxiSub: 'До 4 пассажиров из Тель-Авива | Цены в ₪ с НДС',
+          taxiSearchPlaceholder: 'Поиск направления на RU, EN, HE или FR...',
+          taxiColDest: 'Направление (из Тель-Авива)',
+          taxiColPrice: 'Цена',
+          taxiColComm: 'Комиссия',
+          taxiEmpty: 'Направление не найдено',
+          taxiPolicy: '<strong>Ожидание:</strong> 150 ₪ / час. <strong>Встреча в аэропорту (TLV):</strong> до 1 часа ожидания бесплатно с момента посадки рейса; каждый доп. час — 150 ₪.',
+          hoursTitle: 'Часы работы и цены',
+          hoursSub: 'Услуги отеля, рестораны и бар',
+          hoursItems: [
+            { title: 'Спа (телефоны)', value: '09:00–17:00', color: 'text-goldLight' },
+            { title: 'Спа-зона', value: '09:00–19:00', color: 'text-goldLight' },
+            { title: 'Ресторан Japoon / Ocean Grill', value: '18:30–23:00', color: 'text-goldLight' },
+            { title: 'Бар Kishle', sub: [['Еда и напитки', '12:00–22:00'], ['Только напитки', '22:00–23:00']] },
+            { title: 'Синагога и тренажёрный зал', value: 'Круглосуточно 24/7', color: 'text-emerald-400' },
+            { title: 'Шаббатний ужин', value: '18:30–21:00', meta: 'Цена: 570 ₪ с человека', goldBorder: true },
+            { title: 'Завтрак', sub: [['Будни', '07:00–10:30'], ['Суббота', '07:00–11:00']], meta: 'Цена: 210 ₪ с человека', goldBorder: true }
+          ],
+          notesTitle: 'Важная информация для ресепшн',
+          notesSub: 'Основные правила на смену',
+          notesItems: [
+            'НДС выставляется отдельно на каждый счёт номера при бронировании через турагента.',
+            'Expedia, Booking и American Express: апгрейд при наличии мест.',
+            'Поздний выезд в субботу стоит <strong class="text-goldLight">500 ₪</strong> до <strong class="text-goldLight font-num">18:00</strong>. В будние дни — уточнять у менеджера.'
+          ],
+          connTitle: 'Смежные и граничащие номера',
+          connSub: 'Нажмите на пару номеров для быстрого поиска',
+          connHeading: 'Смежные номера (Connecting)',
+          boundaryHeading: 'Граничащая дверь (Boundary Doors)',
+          connBestTag: 'С БАЛКОНОМ — лучше для семей',
+          connPresTag: 'Президентский люкс (646)',
+          sizesTitle: 'Таблица размеров номеров',
+          sizesSub: 'Площадь в квадратных метрах (м²)',
+          cats: {
+            'SUPERIOR': 'Superior (27 м²)',
+            'DELUXE': 'Deluxe (28–29 м²)',
+            'EXECUTIVE FAMILY': 'Executive Family (30 м²)',
+            'EXECUTIVE BALCONY': 'Executive Balcony (30 м²)',
+            'PREMIUM': 'Premium (30 м²)',
+            'PREMIUM PLUS': 'Premium Plus (32 м²)',
+            'SUITES': 'Suites (42–55 м²)',
+            'PRESIDENTIAL SUITE': 'Президентский люкс (130 м²)',
+            'OCEAN SUITE': 'Ocean Suite (7 этаж)'
+          },
+          sqmUnit: 'м²',
+          noBathtubBadge: 'Нет ванны (только душ)',
+          views: {
+            pool: 'Вид на бассейн',
+            fullSea: 'Полный вид на море',
+            patio: 'Вид на патио'
+          }
+        },
+        fr: {
+          dir: 'ltr',
+          lang: 'fr',
+          hdrSubtitle: '— Guide Réception',
+          hdrTagline: 'Recherche rapide, notes synchronisées dans le cloud et infos de service',
+          syncConnecting: 'Connexion...',
+          syncOnline: 'Synchronisé (En direct)',
+          syncOffline: 'Mode local (Hors ligne)',
+          btnTaxi: 'Tarifs Taxi',
+          btnHours: 'Horaires',
+          btnNotes: 'Notes importantes',
+          btnConnecting: 'Chambres communicantes',
+          btnSizes: 'Tailles des chambres',
+          searchPlaceholder: 'Rechercher un n° (ex. 334, 449, 646), vue, note ou catégorie...',
+          chipAll: 'Tout',
+          chipWarning: 'Alertes / Problèmes',
+          chipBest: 'Recommandées / Top',
+          chipCustom: 'Avec note équipe',
+          chipConnecting: 'Communicantes',
+          chipBalcony: 'Balcon',
+          chipSea: 'Vue mer',
+          labelFloor: 'Étage :',
+          allFloors: 'Tous les étages (1–7)',
+          floorWord: 'Étage',
+          labelCategory: 'Catégorie :',
+          allCategories: 'Toutes les catégories',
+          showingPrefix: 'Affichage de',
+          showingSuffix: 'chambres',
+          resetFilters: 'Réinitialiser les filtres',
+          emptyTitle: 'Aucune chambre trouvée',
+          emptyDesc: 'Essayez un autre numéro de chambre ou réinitialisez les filtres.',
+          emptyBtn: 'Afficher toutes les chambres',
+          cardSize: 'Surface',
+          cardView: 'Vue :',
+          badgeWarning: 'Alerte',
+          badgeBest: 'Top',
+          badgeBalcony: 'Balcon',
+          badgeSea: 'Vue mer',
+          noteLabel: 'Note équipe (Cloud)',
+          noteEditTitle: 'Modifier la note (synchronisée sur tous les appareils) :',
+          notePlaceholder: 'Ex : clim bruyante, maintenance en cours, VIP...',
+          noteAdd: 'Ajouter une note',
+          noteEdit: 'Modifier',
+          noteSave: 'Enregistrer',
+          noteCancel: 'Annuler',
+          noteDelete: 'Supprimer',
+          taxiTitle: 'Tarifs Taxi (Standard Taxi)',
+          taxiSub: 'Jusqu\'à 4 passagers depuis Tel Aviv | Prix en NIS TTC',
+          taxiSearchPlaceholder: 'Rechercher une destination en FR, EN, HE ou RU...',
+          taxiColDest: 'Destination (depuis Tel Aviv)',
+          taxiColPrice: 'Prix total',
+          taxiColComm: 'Commission',
+          taxiEmpty: 'Aucune destination trouvée',
+          taxiPolicy: '<strong>Temps d\'attente :</strong> 150 NIS / h. <strong>Aéroport TLV :</strong> jusqu\'à 1 heure d\'attente gratuite dès l\'atterrissage ; chaque heure supplémentaire est facturée 150 NIS.',
+          hoursTitle: 'Horaires d\'ouverture et tarifs',
+          hoursSub: 'Installations de l\'hôtel, restaurants et bar',
+          hoursItems: [
+            { title: 'Spa (Téléphones)', value: '09:00–17:00', color: 'text-goldLight' },
+            { title: 'Installations Spa', value: '09:00–19:00', color: 'text-goldLight' },
+            { title: 'Restaurant Japoon / Ocean Grill', value: '18:30–23:00', color: 'text-goldLight' },
+            { title: 'Bar Kishle', sub: [['Repas et boissons', '12:00–22:00'], ['Boissons uniquement', '22:00–23:00']] },
+            { title: 'Synagogue et salle de sport', value: 'Ouverts 24h/24', color: 'text-emerald-400' },
+            { title: 'Dîner de Chabbat', value: '18:30–21:00', meta: 'Tarif : 570 NIS par personne', goldBorder: true },
+            { title: 'Petit-déjeuner', sub: [['Semaine', '07:00–10:30'], ['Samedi', '07:00–11:00']], meta: 'Tarif : 210 NIS par personne', goldBorder: true }
+          ],
+          notesTitle: 'Notes importantes réception',
+          notesSub: 'Procédures clés à retenir en service',
+          notesItems: [
+            'La TVA doit être facturée séparément sur chaque facture de chambre pour les réservations d\'agences.',
+            'Expedia, Booking et American Express : surclassement selon disponibilité.',
+            'Le départ tardif le samedi coûte <strong class="text-goldLight">500 NIS</strong> jusqu\'à <strong class="text-goldLight font-num">18:00</strong>. En semaine : vérifier avec le manager.'
+          ],
+          connTitle: 'Portes communicantes et mitoyennes',
+          connSub: 'Cliquez sur une paire de chambres pour la rechercher',
+          connHeading: 'Chambres communicantes (Connecting)',
+          boundaryHeading: 'Portes mitoyennes (Boundary Doors)',
+          connBestTag: 'BALCON — idéal pour familles',
+          connPresTag: 'Suite Présidentielle (646)',
+          sizesTitle: 'Tableau des surfaces',
+          sizesSub: 'Dimensions en mètres carrés (m²)',
+          cats: {
+            'SUPERIOR': 'Superior (27 m²)',
+            'DELUXE': 'Deluxe (28–29 m²)',
+            'EXECUTIVE FAMILY': 'Executive Family (30 m²)',
+            'EXECUTIVE BALCONY': 'Executive Balcony (30 m²)',
+            'PREMIUM': 'Premium (30 m²)',
+            'PREMIUM PLUS': 'Premium Plus (32 m²)',
+            'SUITES': 'Suites (42–55 m²)',
+            'PRESIDENTIAL SUITE': 'Suite Présidentielle (130 m²)',
+            'OCEAN SUITE': 'Ocean Suite (7e étage)'
+          },
+          sqmUnit: 'm²',
+          noBathtubBadge: 'Sans baignoire (douche seule)',
+          views: {
+            pool: 'Vue piscine',
+            fullSea: 'Vue mer panoramique',
+            patio: 'Vue patio'
+          }
+        }
+      };
+
+      // ---------- 3. DATA: TAXI TARIFF ----------
+      const TAXI_RATES = [
+        { he: 'נתב"ג', en: 'Ben Gurion Airport (TLV)', ru: 'Аэропорт Бен-Гурион (TLV)', fr: 'Aéroport Ben Gourion (TLV)', price: '220 ₪', comm: '30 ₪' },
+        { he: 'ירושלים', en: 'Jerusalem', ru: 'Иерусалим', fr: 'Jérusalem', price: '500 ₪', comm: '50 ₪' },
+        { he: 'אילת', en: 'Eilat', ru: 'Эйлат', fr: 'Eilat', price: '2,600 ₪', comm: '250 ₪' },
+        { he: 'אשדוד', en: 'Ashdod', ru: 'Ашдод', fr: 'Ashdod', price: '320 ₪', comm: '30 ₪' },
+        { he: 'אשקלון', en: 'Ashkelon', ru: 'Ашкелон', fr: 'Ashkelon', price: '500 ₪', comm: '50 ₪' },
+        { he: 'באר שבע', en: 'Beer Sheva', ru: 'Беэр-Шева', fr: 'Beer-Sheva', price: '750 ₪', comm: '50 ₪' },
+        { he: 'בית שמש', en: 'Beit Shemesh', ru: 'Бейт-Шемеш', fr: 'Beit Shemesh', price: '500 ₪', comm: '50 ₪' },
+        { he: 'הרצליה', en: 'Herzliya', ru: 'Герцлия', fr: 'Herzliya', price: '220 ₪', comm: '30 ₪' },
+        { he: 'הוד השרון', en: 'Hod Hasharon', ru: 'Ход-ха-Шарон', fr: 'Hod Hasharon', price: '250 ₪', comm: '30 ₪' },
+        { he: 'חיפה', en: 'Haifa', ru: 'Хайфа', fr: 'Haïfa', price: '750 ₪', comm: '70 ₪' },
+        { he: 'יבנה', en: 'Yavne', ru: 'Явне', fr: 'Yavné', price: '220 ₪', comm: '30 ₪' },
+        { he: 'נס ציונה', en: 'Ness Ziona', ru: 'Нес-Циона', fr: 'Ness Ziona', price: '220 ₪', comm: '30 ₪' },
+        { he: 'נתניה', en: 'Netanya', ru: 'Нетания', fr: 'Netanya', price: '300 ₪', comm: '30 ₪' },
+        { he: 'פתח תקווה', en: 'Petah Tikva', ru: 'Петах-Тиква', fr: 'Petah Tikva', price: '200 ₪', comm: '20 ₪' },
+        { he: 'רחובות', en: 'Rehovot', ru: 'Реховот', fr: 'Rehovot', price: '250 ₪', comm: '30 ₪' },
+        { he: 'ראשון לציון', en: 'Rishon LeZion', ru: 'Ришон-ле-Цион', fr: 'Rishon LeZion', price: '200 ₪', comm: '20 ₪' },
+        { he: 'ראש העין', en: 'Rosh HaAyin', ru: 'Рош-ха-Аин', fr: 'Rosh HaAyin', price: '260 ₪', comm: '30 ₪' },
+        { he: 'כפר סבא / רעננה', en: "Kfar Saba / Ra'anana", ru: 'Кфар-Саба / Раанана', fr: 'Kfar Saba / Raanana', price: '250 ₪', comm: '30 ₪' },
+        { he: 'זמן המתנה (לשעה)', en: 'Waiting Time (Per Hour)', ru: 'Время ожидания (в час)', fr: 'Attente (par heure)', price: '150 ₪ / hr', comm: '—' }
+      ];
+
+      // ---------- 4. DATA: ROOM SIZES ----------
+      const ROOM_SIZES = [
+        { name: { he: 'Standard / Superior', en: 'Standard / Superior', ru: 'Standard / Superior', fr: 'Standard / Superior' }, size: '27' },
+        { name: { he: 'Deluxe', en: 'Deluxe', ru: 'Deluxe', fr: 'Deluxe' }, size: '28–29' },
+        { name: { he: 'Executive Balcony', en: 'Executive Balcony', ru: 'Executive Balcony', fr: 'Executive Balcony' }, size: '30' },
+        { name: { he: 'Executive Family', en: 'Executive Family', ru: 'Executive Family', fr: 'Executive Family' }, size: '30' },
+        { name: { he: 'Premium', en: 'Premium', ru: 'Premium', fr: 'Premium' }, size: '30' },
+        { name: { he: 'Premium Plus', en: 'Premium Plus', ru: 'Premium Plus', fr: 'Premium Plus' }, size: '32' },
+        { name: { he: 'JnrDlxSuite', en: 'JnrDlxSuite', ru: 'JnrDlxSuite', fr: 'JnrDlxSuite' }, size: '42' },
+        { name: { he: '1 Bed Suite', en: '1 Bed Suite', ru: '1 Bed Suite', fr: '1 Bed Suite' }, size: '49' },
+        { name: { he: 'Exec Suite', en: 'Exec Suite', ru: 'Exec Suite', fr: 'Exec Suite' }, size: '55' },
+        { name: { he: 'Premium Suite', en: 'Premium Suite', ru: 'Premium Suite', fr: 'Premium Suite' }, size: '60' },
+        { name: { he: 'Ocean Suite (קומה 7)', en: 'Ocean Suite (7th Floor)', ru: 'Ocean Suite (7 этаж)', fr: 'Ocean Suite (7e étage)' }, size: '60' },
+        { name: { he: 'Presidential Suite (646)', en: 'Presidential Suite (646)', ru: 'Президентский люкс (646)', fr: 'Suite Présidentielle (646)' }, size: '130', highlight: true }
+      ];
+
+      // ---------- 5. DATA: CONNECTING & BOUNDARY PAIRS ----------
+      const CONNECTING_PAIRS = [
+        { label: '112–113', jump: '112', floor: 1 },
+        { label: '214–215', jump: '214', floor: 2 },
+        { label: '340–341', jump: '340', floor: 3 },
+        { label: '440–441', jump: '440', floor: 4, best: true },
+        { label: '540–541', jump: '540', floor: 5 },
+        { label: '640–641', jump: '640', floor: 6 },
+        { label: '645–646', jump: '646', floor: 6, presidential: true }
+      ];
+
+      const BOUNDARY_PAIRS = [
+        { label: '526–527', jump: '526', floor: 5 },
+        { label: '426–427', jump: '426', floor: 4 }
+      ];
+
+      // ---------- 6. DATA: COMPLETE ROOM LIST ----------
+      const ROOMS = [
+        // Floor 1 - SUPERIOR ROOMS (27 m²)
+        { num: 110, floor: 1, cat: 'SUPERIOR', size: '27', view: 'Street view', notes: 'The worst (street view)', warning: true, recommended: false, tags: ['warning'] },
+        { num: 111, floor: 1, cat: 'SUPERIOR', size: '27', view: 'Standard', notes: 'Standard superior', warning: false, recommended: false, tags: [] },
+        { num: 112, floor: 1, cat: 'SUPERIOR', size: '49', view: 'Sea level', notes: '1 bed suite (sea level, connecting with 113)', connecting: '113', warning: false, recommended: false, tags: ['connecting', 'sea'] },
+        { num: 113, floor: 1, cat: 'SUPERIOR', size: '27', view: 'Standard', notes: 'Better than the rest (connecting with 112)', connecting: '112', warning: false, recommended: true, tags: ['connecting', 'recommended'] },
+
+        // Rooms ending in 20 (in front of elevator)
+        { num: 320, floor: 3, cat: 'SUPERIOR', size: '27', view: 'Mosque view', notes: "Window doesn't open, mosque view, bigger (in front of elevator)", warning: true, recommended: false, tags: ['warning'] },
+        { num: 420, floor: 4, cat: 'SUPERIOR', size: '27', view: 'Mosque view', notes: 'Mosque view (in front of elevator)', warning: true, recommended: false, tags: ['warning'] },
+        { num: 520, floor: 5, cat: 'SUPERIOR', size: '27', view: 'Standard', notes: 'Better (in front of elevator)', warning: false, recommended: true, tags: ['recommended'] },
+        { num: 620, floor: 6, cat: 'SUPERIOR', size: '27', view: 'Standard', notes: 'Better (in front of elevator)', warning: false, recommended: true, tags: ['recommended'] },
+
+        // 350 / 450 / 550 (shower only)
+        { num: 350, floor: 3, cat: 'SUPERIOR', size: '27', view: 'Sea view', notes: 'Above time keeper + bad smell, sea view, shower only', warning: true, recommended: false, tags: ['warning', 'sea'] },
+        { num: 450, floor: 4, cat: 'SUPERIOR', size: '27', view: 'A bit sea view', notes: 'A bit sea view, shower only', warning: false, recommended: false, tags: ['sea'] },
+        { num: 550, floor: 5, cat: 'SUPERIOR', size: '27', view: 'Best view', notes: 'Best view, shower only', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+
+        // DELUXE ROOMS (28–29 m²)
+        { num: 201, floor: 2, cat: 'DELUXE', size: '28–29', view: '—', notes: 'Luggage room', warning: true, recommended: false, tags: ['warning'] },
+        { num: 202, floor: 2, cat: 'DELUXE', size: '28–29', view: 'Horrible view', notes: 'Better for Mashgiah, horrible view', warning: true, recommended: false, tags: ['warning'] },
+        { num: 203, floor: 2, cat: 'DELUXE', size: '28–29', view: 'Sand parking view', notes: 'Sand parking view', warning: false, recommended: false, tags: [] },
+        { num: 204, floor: 2, cat: 'DELUXE', size: '28–29', view: 'Sea view', notes: 'Better + sea view', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 205, floor: 2, cat: 'DELUXE', size: '28–29', view: 'Sea view', notes: 'Better + sea view', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 206, floor: 2, cat: 'DELUXE', size: '28–29', view: 'Sea view', notes: 'Better + sea view', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 207, floor: 2, cat: 'DELUXE', size: '28–29', view: 'Sea view', notes: 'Bad smell, sea view', warning: true, recommended: false, tags: ['warning', 'sea'] },
+        { num: 210, floor: 2, cat: 'DELUXE', size: '28–29', view: 'Sea view', notes: 'Bigger + sea view', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 211, floor: 2, cat: 'DELUXE', size: '28–29', view: 'Sea view', notes: 'Bigger + sea view', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 214, floor: 2, cat: 'SUITES', size: '49', view: 'Standard', notes: '1 bed suite (good for brides), connecting with 215', connecting: '215', warning: false, recommended: true, tags: ['recommended', 'connecting'] },
+        { num: 215, floor: 2, cat: 'DELUXE', size: '28–29', view: 'Standard', notes: 'Connecting with 214', connecting: '214', warning: false, recommended: false, tags: ['connecting'] },
+        { num: 217, floor: 2, cat: 'DELUXE', size: '28–29', view: 'Great view', notes: 'Great view', warning: false, recommended: true, tags: ['recommended'] },
+        { num: 218, floor: 2, cat: 'DELUXE', size: '28–29', view: 'Zeyteem', notes: 'Terrace to zeyteem (good for smokers)', warning: false, recommended: false, tags: ['balcony'] },
+        { num: 219, floor: 2, cat: 'DELUXE', size: '28–29', view: 'Zeyteem', notes: 'Terrace to zeyteem (good for smokers)', warning: false, recommended: false, tags: ['balcony'] },
+        { num: 303, floor: 3, cat: 'DELUXE', size: '28–29', view: 'A bit sea view', notes: 'A bit sea view', warning: false, recommended: false, tags: ['sea'] },
+        { num: 304, floor: 3, cat: 'DELUXE', size: '28–29', view: 'A bit sea view', notes: 'A bit sea view', warning: false, recommended: false, tags: ['sea'] },
+        { num: 305, floor: 3, cat: 'DELUXE', size: '28–29', view: 'A bit sea view', notes: 'A bit sea view', warning: false, recommended: false, tags: ['sea'] },
+        { num: 306, floor: 3, cat: 'DELUXE', size: '28–29', view: 'Full Sea View', viewKey: 'fullSea', notes: 'Full Sea View', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 307, floor: 3, cat: 'DELUXE', size: '28–29', view: 'Full Sea View', viewKey: 'fullSea', notes: 'Full Sea View', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 308, floor: 3, cat: 'DELUXE', size: '28–29', view: 'Full Sea View', viewKey: 'fullSea', notes: 'Full Sea View', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 309, floor: 3, cat: 'PREMIUM', size: '30', view: 'Full Sea View', viewKey: 'fullSea', notes: 'Big | Full Sea View', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 321, floor: 3, cat: 'DELUXE', size: '28–29', view: 'Mosque view', notes: 'Mosque view', warning: true, recommended: false, tags: ['warning'] },
+        { num: 322, floor: 3, cat: 'DELUXE', size: '28–29', view: 'Pool View', viewKey: 'pool', notes: 'Pool View on 3rd floor', warning: false, recommended: false, tags: [] },
+        { num: 323, floor: 3, cat: 'DELUXE', size: '28–29', view: 'Pool View', viewKey: 'pool', notes: 'Pool View on 3rd floor', warning: false, recommended: false, tags: [] },
+        { num: 324, floor: 3, cat: 'DELUXE', size: '28–29', view: 'Pool View', viewKey: 'pool', notes: 'Pool View on 3rd floor (solarium, no privacy)', warning: true, recommended: false, tags: ['warning'] },
+        { num: 325, floor: 3, cat: 'DELUXE', size: '28–29', view: 'Solarium', notes: 'Balcony to solarium', warning: false, recommended: false, tags: ['balcony'] },
+        { num: 326, floor: 3, cat: 'DELUXE', size: '28–29', view: 'Kikar view', notes: 'Kikar view', warning: false, recommended: false, tags: [] },
+        { num: 327, floor: 3, cat: 'DELUXE', size: '28–29', view: 'Kikar view', notes: 'Kikar view', warning: false, recommended: false, tags: [] },
+        { num: 330, floor: 3, cat: 'DELUXE', size: '28–29', view: 'Standard', notes: 'Only shower', warning: false, recommended: false, tags: [] },
+        { num: 422, floor: 4, cat: 'DELUXE', size: '28–29', view: 'Standard', notes: 'Handicap', warning: false, recommended: false, tags: [] },
+        { num: 522, floor: 5, cat: 'DELUXE', size: '28–29', view: 'Sea view', notes: 'Handicap (better, sea view)', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+
+        // EXECUTIVE FAMILY (30 m²)
+        { num: 331, floor: 3, cat: 'EXECUTIVE FAMILY', size: '30', view: 'Standard', notes: 'Better | Max: couple+child / couple+child+baby / 3 adults', warning: false, recommended: true, tags: ['recommended'] },
+        { num: 332, floor: 3, cat: 'EXECUTIVE FAMILY', size: '30', view: 'Standard', notes: 'Better | Max: couple+child / couple+child+baby / 3 adults', warning: false, recommended: true, tags: ['recommended'] },
+        { num: 333, floor: 3, cat: 'EXECUTIVE FAMILY', size: '30', view: 'Standard', notes: 'Bad smell | Max: couple+child / couple+child+baby / 3 adults', warning: true, recommended: false, tags: ['warning'] },
+        { num: 532, floor: 5, cat: 'EXECUTIVE FAMILY', size: '30', view: 'Kikar view', notes: '2 stand balconies, kikar view', warning: false, recommended: false, tags: ['balcony'] },
+        { num: 533, floor: 5, cat: 'EXECUTIVE FAMILY', size: '30', view: 'Kikar view', notes: 'Stand balcony above limoneem, kikar view', warning: false, recommended: false, tags: ['balcony'] },
+
+        // EXECUTIVE BALCONY (30 m²) — NO room 346
+        { num: 340, floor: 3, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Zeyteem view', notes: 'Balcony with zeyteem view, under pool | Connecting with 341', connecting: '341', warning: false, recommended: false, tags: ['balcony', 'connecting'] },
+        { num: 341, floor: 3, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Zeyteem view', notes: 'Balcony with zeyteem view, under pool | Connecting with 340 | Bath scratched', connecting: '340', warning: true, recommended: false, tags: ['warning', 'balcony', 'connecting'] },
+        { num: 342, floor: 3, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Zeyteem view', notes: 'Balcony with zeyteem view, under pool', warning: false, recommended: false, tags: ['balcony'] },
+        { num: 343, floor: 3, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Zeyteem view', notes: 'Balcony with zeyteem view, under pool', warning: false, recommended: false, tags: ['balcony'] },
+        { num: 344, floor: 3, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Zeyteem view', notes: 'Balcony with zeyteem view, under pool', warning: false, recommended: false, tags: ['balcony'] },
+        { num: 345, floor: 3, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Bar gazebo', notes: 'Balcony on bar gazebo, not good', warning: true, recommended: false, tags: ['warning', 'balcony'] },
+        { num: 347, floor: 3, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Standard', notes: 'Stand balcony', warning: true, recommended: false, tags: ['warning', 'balcony'] },
+        { num: 348, floor: 3, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Standard', notes: 'Stand balcony', warning: true, recommended: false, tags: ['warning', 'balcony'] },
+        { num: 349, floor: 3, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Pool View', viewKey: 'pool', notes: 'Stand balcony, better with pool view', warning: false, recommended: true, tags: ['recommended', 'balcony'] },
+        { num: 421, floor: 4, cat: 'DELUXE', size: '28–29', view: 'Mosque view', notes: 'Mosque view', warning: true, recommended: false, tags: ['warning'] },
+        { num: 423, floor: 4, cat: 'EXECUTIVE BALCONY', size: '30', view: 'A bit sea view', notes: 'A bit sea view, facing limoneem', warning: false, recommended: false, tags: ['sea'] },
+        { num: 424, floor: 4, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Limoneem', notes: 'Facing limoneem', warning: false, recommended: false, tags: [] },
+        { num: 426, floor: 4, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Kikar', notes: 'Kikar | Boundary door with 427', connecting: '427 (Boundary)', warning: false, recommended: false, tags: ['connecting'] },
+        { num: 427, floor: 4, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Clock Tower / Limoneem', notes: 'Balcony facing clock tower & limoneem | Boundary door with 426', connecting: '426 (Boundary)', warning: false, recommended: false, tags: ['balcony', 'connecting'] },
+        { num: 440, floor: 4, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Patio View', viewKey: 'patio', notes: 'Patio View | Connecting with balcony (best for families)', connecting: '441', warning: false, recommended: true, tags: ['recommended', 'connecting', 'balcony'] },
+        { num: 441, floor: 4, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Patio View', viewKey: 'patio', notes: 'Patio View | Connecting with balcony (best for families)', connecting: '440', warning: false, recommended: true, tags: ['recommended', 'connecting', 'balcony'] },
+        { num: 442, floor: 4, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Patio View', viewKey: 'patio', notes: 'Patio View | Balcony with pool/patio', warning: false, recommended: false, tags: ['balcony'] },
+        { num: 443, floor: 4, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Patio View', viewKey: 'patio', notes: 'Patio View | Balcony with pool/patio', warning: false, recommended: false, tags: ['balcony'] },
+        { num: 444, floor: 4, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Patio View', viewKey: 'patio', notes: 'Patio View | Balcony with pool/patio', warning: false, recommended: false, tags: ['balcony'] },
+        { num: 445, floor: 4, cat: 'EXECUTIVE BALCONY', size: '30', view: 'Patio View', viewKey: 'patio', notes: 'Patio View | Balcony with pool/patio', warning: false, recommended: false, tags: ['balcony'] },
+        { num: 521, floor: 5, cat: 'DELUXE', size: '28–29', view: 'Mosque view', notes: 'Mosque view (in front of elevator)', warning: true, recommended: false, tags: ['warning'] },
+        { num: 621, floor: 6, cat: 'DELUXE', size: '28–29', view: 'Mosque view', notes: 'Mosque view (in front of elevator)', warning: true, recommended: false, tags: ['warning'] },
+
+        // PREMIUM ROOMS (30 m²)
+        { num: 425, floor: 4, cat: 'PREMIUM', size: '30', view: 'Limoneem', notes: 'Balcony to limoneem', warning: false, recommended: false, tags: ['balcony'] },
+        { num: 446, floor: 4, cat: 'PREMIUM', size: '30', view: 'Good sea view', notes: 'Good sea view', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 447, floor: 4, cat: 'PREMIUM', size: '30', view: 'Good sea view', notes: 'Good sea view', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 448, floor: 4, cat: 'PREMIUM', size: '30', view: 'Good sea view', notes: 'Good sea view', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 449, floor: 4, cat: 'PREMIUM', size: '30', view: 'BEST sea view', notes: 'BEST sea view, NO BATHTUB (shower only)', noBathtub: true, warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 523, floor: 5, cat: 'PREMIUM', size: '30', view: 'Standard', notes: 'Less good, problem in shower', warning: true, recommended: false, tags: ['warning'] },
+        { num: 524, floor: 5, cat: 'PREMIUM', size: '30', view: 'Standard', notes: 'Less good, problem in shower', warning: true, recommended: false, tags: ['warning'] },
+        { num: 525, floor: 5, cat: 'PREMIUM', size: '30', view: 'Standard', notes: 'Good room', warning: false, recommended: true, tags: ['recommended'] },
+        { num: 526, floor: 5, cat: 'PREMIUM', size: '30', view: 'Standard', notes: 'Good room (corner) | Boundary door with 527', connecting: '527 (Boundary)', warning: false, recommended: true, tags: ['recommended', 'connecting'] },
+        { num: 527, floor: 5, cat: 'PREMIUM', size: '30', view: 'Standard', notes: 'Good room (corner) | Boundary door with 526', connecting: '526 (Boundary)', warning: false, recommended: true, tags: ['recommended', 'connecting'] },
+        { num: 546, floor: 5, cat: 'PREMIUM', size: '30', view: 'Good sea view', notes: 'Good sea view', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 547, floor: 5, cat: 'PREMIUM', size: '30', view: 'Good sea view', notes: 'Good sea view', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 548, floor: 5, cat: 'PREMIUM', size: '30', view: 'Good sea view', notes: 'Good sea view', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 549, floor: 5, cat: 'PREMIUM', size: '30', view: 'BEST sea view', notes: 'BEST sea view, NO BATHTUB (shower only)', noBathtub: true, warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 622, floor: 6, cat: 'PREMIUM', size: '30', view: 'Worse sea view', notes: 'Worse sea view', warning: true, recommended: false, tags: ['warning', 'sea'] },
+        { num: 623, floor: 6, cat: 'PREMIUM', size: '30', view: 'Worse sea view', notes: 'Worse sea view', warning: true, recommended: false, tags: ['warning', 'sea'] },
+        { num: 624, floor: 6, cat: 'PREMIUM', size: '30', view: 'Half sea, half clock', notes: 'Better + bigger (half sea, half clock)', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+
+        // PREMIUM PLUS (32 m²)
+        { num: 540, floor: 5, cat: 'PREMIUM PLUS', size: '32', view: 'Standard', notes: 'Connecting with 541', connecting: '541', warning: false, recommended: false, tags: ['connecting'] },
+        { num: 541, floor: 5, cat: 'PREMIUM PLUS', size: '32', view: 'Standard', notes: 'Connecting with 540', connecting: '540', warning: false, recommended: false, tags: ['connecting'] },
+        { num: 542, floor: 5, cat: 'PREMIUM PLUS', size: '32', view: 'Standard', notes: 'GOOD', warning: false, recommended: true, tags: ['recommended'] },
+        { num: 543, floor: 5, cat: 'PREMIUM PLUS', size: '32', view: 'Standard', notes: 'GOOD', warning: false, recommended: true, tags: ['recommended'] },
+        { num: 544, floor: 5, cat: 'PREMIUM PLUS', size: '32', view: 'Standard', notes: 'GOOD', warning: false, recommended: true, tags: ['recommended'] },
+        { num: 545, floor: 5, cat: 'PREMIUM PLUS', size: '32', view: 'Standard', notes: 'Bath only', warning: false, recommended: false, tags: [] },
+        { num: 640, floor: 6, cat: 'PREMIUM PLUS', size: '32', view: 'Standard', notes: 'Connecting with 641', connecting: '641', warning: false, recommended: false, tags: ['connecting'] },
+        { num: 641, floor: 6, cat: 'PREMIUM PLUS', size: '32', view: 'Standard', notes: 'Connecting with 640', connecting: '640', warning: false, recommended: false, tags: ['connecting'] },
+        { num: 642, floor: 6, cat: 'PREMIUM PLUS', size: '32', view: 'Standard', notes: 'BEST', warning: false, recommended: true, tags: ['recommended'] },
+        { num: 643, floor: 6, cat: 'PREMIUM PLUS', size: '32', view: 'Standard', notes: 'BEST', warning: false, recommended: true, tags: ['recommended'] },
+        { num: 644, floor: 6, cat: 'PREMIUM PLUS', size: '32', view: 'Standard', notes: 'Bath only', warning: false, recommended: false, tags: [] },
+        { num: 645, floor: 6, cat: 'PREMIUM PLUS', size: '32', view: 'Standard', notes: 'Smallest | Connecting with 646 Presidential Suite', connecting: '646', warning: true, recommended: false, tags: ['warning', 'connecting'] },
+
+        // SUITES & PRESIDENTIAL SUITE
+        { num: 334, floor: 3, cat: 'SUITES', size: '42', view: 'Sea view', notes: 'JnrDlxSuite | Better sea view + extra toilet seat', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 434, floor: 4, cat: 'SUITES', size: '42', view: 'Kikar & pool view', notes: 'JnrDlxSuite | Kikar & pool view', warning: false, recommended: false, tags: [] },
+        { num: 534, floor: 5, cat: 'SUITES', size: '55', view: 'Standard', notes: 'EXECsuite | Balcony', warning: false, recommended: false, tags: ['balcony'] },
+        { num: 634, floor: 6, cat: 'SUITES', size: '55', view: 'Standard', notes: 'EXECsuite', warning: false, recommended: false, tags: [] },
+        { num: 646, floor: 6, cat: 'PRESIDENTIAL SUITE', size: '130', view: 'Panoramic / Luxury', notes: 'PRESIDENTIAL SUITE | Connecting with 645', connecting: '645', warning: false, recommended: true, tags: ['recommended', 'connecting'] },
+
+        // 7th Floor = OCEAN SUITE
+        { num: 741, floor: 7, cat: 'OCEAN SUITE', size: '60', view: 'Ocean / Sea view', notes: 'Ocean Suite | A bit bigger', warning: false, recommended: true, tags: ['recommended', 'sea'] },
+        { num: 742, floor: 7, cat: 'OCEAN SUITE', size: '60', view: 'Ocean / Sea view', notes: 'Ocean Suite', warning: false, recommended: false, tags: ['sea'] },
+        { num: 743, floor: 7, cat: 'OCEAN SUITE', size: '60', view: 'Ocean / Sea view', notes: 'Ocean Suite', warning: false, recommended: false, tags: ['sea'] }
+      ];
+
+      // ---------- 7. STORAGE & STATE ----------
+      const LANG_KEY = 'setai_tlv_lang_v4';
+      const NOTES_KEY = 'setai_tlv_room_notes_v4';
+
+      let currentLang = 'he';
+      try {
+        const savedLang = localStorage.getItem(LANG_KEY);
+        if (savedLang && I18N[savedLang]) currentLang = savedLang;
+      } catch (err) { /* ignore */ }
+
+      let customNotes = {};
+      try {
+        const raw = localStorage.getItem(NOTES_KEY);
+        if (raw) customNotes = JSON.parse(raw);
+      } catch (err) { customNotes = {}; }
+
+      function persistLocalNotes() {
+        try { localStorage.setItem(NOTES_KEY, JSON.stringify(customNotes)); } catch (err) { /* ignore */ }
+      }
+
+      function persistLang() {
+        try { localStorage.setItem(LANG_KEY, currentLang); } catch (err) { /* ignore */ }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatNow() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      const state = {
+        search: '',
+        chip: 'all',
+        floor: 'all',
+        category: 'all'
+      };
+      let editingNoteRoomNum = null;
+
+      // DOM References
+      const syncBadge = document.getElementById('syncBadge');
+      const syncDot = document.getElementById('syncDot');
+      const syncText = document.getElementById('syncText');
+      const roomSearchInput = document.getElementById('roomSearchInput');
+      const clearRoomSearchBtn = document.getElementById('clearRoomSearchBtn');
+      const floorSelect = document.getElementById('floorSelect');
+      const categorySelect = document.getElementById('categorySelect');
+      const roomsGrid = document.getElementById('roomsGrid');
+      const resultsCount = document.getElementById('resultsCount');
+      const emptyState = document.getElementById('emptyState');
+      const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+      const emptyResetBtn = document.getElementById('emptyResetBtn');
+      const taxiSearchInput = document.getElementById('taxiSearchInput');
+      const taxiTableBody = document.getElementById('taxiTableBody');
+      const taxiPolicyText = document.getElementById('taxiPolicyText');
+      const hoursContent = document.getElementById('hoursContent');
+      const notesContent = document.getElementById('notesContent');
+      const connectingContent = document.getElementById('connectingContent');
+      const sizesContent = document.getElementById('sizesContent');
+
+      // ---------- 8. SYNC STATUS BADGE ----------
+      function updateSyncBadge() {
+        const t = I18N[currentLang];
+        if (syncStatus === 'online') {
+          syncBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          syncDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+          syncText.textContent = t.syncOnline;
+        } else if (syncStatus === 'offline') {
+          syncBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+          syncDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+          syncText.textContent = t.syncOffline;
+        } else {
+          syncBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+          syncDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+          syncText.textContent = t.syncConnecting;
+        }
+      }
+
+      // ---------- 9. FIREBASE INITIALIZATION ----------
+      function initFirebaseSync() {
+        try {
+          if (typeof firebase === 'undefined' || !firebase.initializeApp || !firebase.firestore) {
+            syncStatus = 'offline';
+            updateSyncBadge();
+            return;
+          }
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          db = firebase.firestore();
+
+          db.collection('room_notes').onSnapshot(
+            snapshot => {
+              const cloudNotes = {};
+              snapshot.forEach(doc => {
+                const data = doc.data();
+                if (data && typeof data.text === 'string' && data.text.trim() !== '') {
+                  cloudNotes[doc.id] = {
+                    text: data.text,
+                    updatedAt: data.updatedAt || ''
+                  };
+                }
+              });
+              customNotes = cloudNotes;
+              persistLocalNotes();
+              syncStatus = 'online';
+              updateSyncBadge();
+              if (editingNoteRoomNum === null) {
+                renderRooms();
+              }
+            },
+            err => {
+              console.warn('Firestore snapshot fallback to localStorage:', err);
+              syncStatus = 'offline';
+              updateSyncBadge();
+            }
+          );
+        } catch (err) {
+          console.warn('Firebase init error, using localStorage:', err);
+          syncStatus = 'offline';
+          updateSyncBadge();
+        }
+      }
+
+      function saveRoomNote(roomNum, text) {
+        const key = String(roomNum);
+        const now = formatNow();
+        if (text) {
+          customNotes[key] = { text, updatedAt: now };
+        } else {
+          delete customNotes[key];
+        }
+        persistLocalNotes();
+
+        if (db) {
+          const ref = db.collection('room_notes').doc(key);
+          if (text) {
+            ref.set({ text, updatedAt: now }).catch(err => console.warn('Firestore set error:', err));
+          } else {
+            ref.delete().catch(err => console.warn('Firestore delete error:', err));
+          }
+        }
+      }
+
+      // ---------- 10. APPLY LANGUAGE ----------
+      function applyLanguage(lang) {
+        if (!I18N[lang]) return;
+        currentLang = lang;
+        persistLang();
+
+        const t = I18N[lang];
+        document.documentElement.dir = t.dir;
+        document.documentElement.lang = t.lang;
+
+        document.getElementById('hdrSubtitle').textContent = t.hdrSubtitle;
+        document.getElementById('hdrTagline').textContent = t.hdrTagline;
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (t[key] !== undefined) el.textContent = t[key];
+        });
+
+        roomSearchInput.placeholder = t.searchPlaceholder;
+        taxiSearchInput.placeholder = t.taxiSearchPlaceholder;
+        taxiPolicyText.innerHTML = t.taxiPolicy;
+
+        // Language switcher active state
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+          const isActive = btn.getAttribute('data-lang') === currentLang;
+          btn.className = isActive
+            ? 'lang-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition bg-gold text-navy shadow'
+            : 'lang-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-white/10';
+        });
+
+        // Rebuild Floor Dropdown
+        const prevFloor = state.floor;
+        floorSelect.innerHTML = `<option value="all">${escapeHtml(t.allFloors)}</option>` +
+          [1, 2, 3, 4, 5, 6, 7].map(f => `<option value="${f}">${escapeHtml(t.floorWord)} ${f}</option>`).join('');
+        floorSelect.value = prevFloor;
+
+        // Rebuild Category Dropdown
+        const prevCat = state.category;
+        categorySelect.innerHTML = `<option value="all">${escapeHtml(t.allCategories)}</option>` +
+          Object.keys(t.cats).map(key => `<option value="${escapeHtml(key)}">${escapeHtml(t.cats[key])}</option>`).join('');
+        categorySelect.value = prevCat;
+
+        updateSyncBadge();
+        updateChipUI();
+        renderHoursModal();
+        renderNotesModal();
+        renderConnectingModal();
+        renderSizesModal();
+        renderTaxiTable(taxiSearchInput.value);
+        renderRooms();
+      }
+
+      // ---------- 11. RENDER MODALS ----------
+      function renderHoursModal() {
+        const t = I18N[currentLang];
+        hoursContent.innerHTML = t.hoursItems.map(item => {
+          const borderClass = item.goldBorder ? 'border-gold/35' : 'border-white/10';
+          if (item.sub) {
+            return `
+              <div class="rounded-2xl bg-navy/70 border ${borderClass} p-3.5 space-y-1">
+                <div class="font-semibold text-white">${escapeHtml(item.title)}</div>
+                ${item.sub.map(pair => `
+                  <div class="text-xs sm:text-sm text-slate-300 flex items-center justify-between gap-2">
+                    <span>${escapeHtml(pair[0])}</span>
+                    <span class="font-bold text-goldLight font-num">${escapeHtml(pair[1])}</span>
+                  </div>
+                `).join('')}
+                ${item.meta ? `<div class="text-xs text-amber-300 font-medium pt-0.5">${escapeHtml(item.meta)}</div>` : ''}
+              </div>
+            `;
+          }
+          return `
+            <div class="rounded-2xl bg-navy/70 border ${borderClass} p-3.5 ${item.meta ? 'space-y-1' : 'flex items-center justify-between gap-3'}">
+              <div class="${item.meta ? 'flex items-center justify-between gap-3' : 'contents'}">
+                <span class="font-semibold text-white">${escapeHtml(item.title)}</span>
+                <span class="font-bold ${item.color || 'text-goldLight'} font-num whitespace-nowrap">${escapeHtml(item.value)}</span>
+              </div>
+              ${item.meta ? `<div class="text-xs text-amber-300 font-medium">${escapeHtml(item.meta)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderNotesModal() {
+        const t = I18N[currentLang];
+        notesContent.innerHTML = t.notesItems.map((html, idx) => `
+          <div class="rounded-2xl bg-navy/70 border border-white/10 p-4 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-gold text-navy font-bold flex items-center justify-center shrink-0 font-num">${idx + 1}</span>
+            <p class="text-slate-100">${html}</p>
+          </div>
+        `).join('');
+      }
+
+      function renderConnectingModal() {
+        const t = I18N[currentLang];
+        connectingContent.innerHTML = `
+          <div>
+            <h3 class="text-xs font-bold text-sky-400 mb-2">${escapeHtml(t.connHeading)}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${CONNECTING_PAIRS.map(p => {
+                let tagText = `${t.floorWord} ${p.floor}`;
+                let cardStyle = 'bg-navy/70 border-white/10 hover:border-sky-400/60';
+                let tagStyle = 'text-slate-400';
+                if (p.best) {
+                  tagText = t.connBestTag;
+                  cardStyle = 'bg-emerald-500/15 border-emerald-500/40 hover:border-emerald-400';
+                  tagStyle = 'text-emerald-300 font-semibold';
+                } else if (p.presidential) {
+                  tagText = t.connPresTag;
+                  cardStyle = 'bg-gold/15 border-gold/45 hover:border-goldLight';
+                  tagStyle = 'text-goldLight font-semibold';
+                }
+                return `
+                  <button type="button" data-jump-room="${p.jump}" class="jump-room-btn flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl ${cardStyle} border transition text-sm">
+                    <span class="font-bold text-white font-num">${escapeHtml(p.label)}</span>
+                    <span class="text-[11px] ${tagStyle}">${escapeHtml(tagText)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          <div>
+            <h3 class="text-xs font-bold text-amber-400 mb-2">${escapeHtml(t.boundaryHeading)}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${BOUNDARY_PAIRS.map(p => `
+                <button type="button" data-jump-room="${p.jump}" class="jump-room-btn flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-navy/70 border border-white/10 hover:border-amber-400/60 transition text-sm">
+                  <span class="font-bold text-white font-num">${escapeHtml(p.label)}</span>
+                  <span class="text-xs text-slate-400">${escapeHtml(t.floorWord)} ${p.floor}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSizesModal() {
+        const t = I18N[currentLang];
+        sizesContent.innerHTML = ROOM_SIZES.map(row => `
+          <div class="flex items-center justify-between px-4 py-3 ${row.highlight ? 'bg-gold/10' : ''}">
+            <span class="${row.highlight ? 'font-semibold text-white' : 'text-slate-200'}">${escapeHtml(row.name[currentLang])}</span>
+            <span class="font-bold text-goldLight font-num">${escapeHtml(row.size)} ${escapeHtml(t.sqmUnit)}</span>
+          </div>
+        `).join('');
+      }
+
+      function renderTaxiTable(query) {
+        const t = I18N[currentLang];
+        const q = (query || '').trim().toLowerCase();
+        const rows = TAXI_RATES.filter(item => {
+          if (!q) return true;
+          return `${item.he} ${item.en} ${item.ru} ${item.fr} ${item.price}`.toLowerCase().includes(q);
+        });
+
+        if (rows.length === 0) {
+          taxiTableBody.innerHTML = `<tr><td colspan="3" class="px-4 py-8 text-center text-slate-400">${escapeHtml(t.taxiEmpty)}</td></tr>`;
+          return;
+        }
+
+        taxiTableBody.innerHTML = rows.map(item => {
+          const primary = item[currentLang];
+          const secondary = currentLang === 'en' ? item.he : item.en;
+          return `
+            <tr class="hover:bg-white/5 transition">
+              <td class="px-4 py-3 text-start">
+                <div class="font-medium text-white">${escapeHtml(primary)}</div>
+                <div class="text-[11px] text-slate-400 font-num">${escapeHtml(secondary)}</div>
+              </td>
+              <td class="px-4 py-3 text-center font-bold text-goldLight font-num whitespace-nowrap">${escapeHtml(item.price)}</td>
+              <td class="px-4 py-3 text-center text-slate-300 font-num whitespace-nowrap">${escapeHtml(item.comm)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // ---------- 12. RENDER ROOMS ----------
+      function updateChipUI() {
+        document.querySelectorAll('.filter-chip').forEach(btn => {
+          const isActive = btn.getAttribute('data-chip') === state.chip;
+          btn.className = isActive
+            ? 'filter-chip shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-gold text-navy border-goldLight flex items-center gap-1.5'
+            : 'filter-chip shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-charcoal text-slate-200 border-white/10 hover:border-gold/40 flex items-center gap-1.5';
+        });
+      }
+
+      function renderRooms() {
+        const t = I18N[currentLang];
+        const q = state.search.trim().toLowerCase();
+
+        const filtered = ROOMS.filter(room => {
+          if (state.floor !== 'all' && String(room.floor) !== state.floor) return false;
+          if (state.category !== 'all' && room.cat !== state.category) return false;
+
+          if (state.chip === 'custom') {
+            if (!customNotes[String(room.num)]) return false;
+          } else if (state.chip !== 'all') {
+            if (!room.tags.includes(state.chip)) return false;
+          }
+
+          if (q) {
+            const customText = customNotes[String(room.num)] ? customNotes[String(room.num)].text : '';
+            const localizedView = room.viewKey && t.views[room.viewKey] ? t.views[room.viewKey] : '';
+            const localizedBathtub = room.noBathtub ? t.noBathtubBadge : '';
+            const haystack = `${room.num} ${room.floor} ${room.cat} ${room.view} ${localizedView} ${localizedBathtub} ${room.notes} ${room.connecting || ''} ${customText}`.toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        }).sort((a, b) => a.num - b.num);
+
+        resultsCount.textContent = String(filtered.length);
+        clearRoomSearchBtn.classList.toggle('hidden', state.search === '');
+
+        const hasFilter = state.search !== '' || state.chip !== 'all' || state.floor !== 'all' || state.category !== 'all';
+        resetFiltersBtn.classList.toggle('hidden', !hasFilter);
+
+        if (filtered.length === 0) {
+          roomsGrid.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+        emptyState.classList.add('hidden');
+
+        roomsGrid.innerHTML = filtered.map(room => {
+          const noteObj = customNotes[String(room.num)];
+          const isEditing = editingNoteRoomNum === room.num;
+
+          let cardBorder = 'border-white/10 hover:border-gold/45';
+          if (room.warning) cardBorder = 'border-rose-500/45 hover:border-rose-400/70';
+          else if (room.recommended) cardBorder = 'border-emerald-500/40 hover:border-emerald-400/70';
+          if (noteObj) cardBorder = 'border-amber-500/55 hover:border-amber-400';
+
+          const badges = [];
+          if (room.warning) {
+            badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(t.badgeWarning)}</span>`);
+          }
+          if (room.recommended) {
+            badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"><i class="fa-solid fa-star"></i> ${escapeHtml(t.badgeBest)}</span>`);
+          }
+          if (room.connecting) {
+            badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30"><i class="fa-solid fa-door-open"></i> ${escapeHtml(room.connecting)}</span>`);
+          }
+          if (room.tags.includes('balcony')) {
+            badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30"><i class="fa-solid fa-sun"></i> ${escapeHtml(t.badgeBalcony)}</span>`);
+          }
+          if (room.tags.includes('sea')) {
+            badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"><i class="fa-solid fa-water"></i> ${escapeHtml(t.badgeSea)}</span>`);
+          }
+          if (room.noBathtub) {
+            badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30"><i class="fa-solid fa-shower"></i> ${escapeHtml(t.noBathtubBadge)}</span>`);
+          }
+
+          const displayView = room.viewKey && t.views[room.viewKey] ? t.views[room.viewKey] : room.view;
+          const inlineNoteHtml = isEditing
+            ? `
+              <div class="mt-3 rounded-xl bg-navy/90 border border-amber-400/50 p-3 space-y-2">
+                <label class="block text-xs font-semibold text-amber-300">${escapeHtml(t.noteEditTitle)}</label>
+                <textarea
+                  class="inline-note-textarea w-full bg-charcoal text-white placeholder-slate-400 text-xs sm:text-sm rounded-lg p-2 border border-white/10 focus:outline-none focus:border-amber-400 resize-none"
+                  rows="2"
+                  placeholder="${escapeHtml(t.notePlaceholder)}"
+                >${noteObj ? escapeHtml(noteObj.text) : ''}</textarea>
+                <div class="flex items-center justify-between gap-2">
+                  ${noteObj ? `<button type="button" data-room="${room.num}" class="delete-note-btn px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold transition">${escapeHtml(t.noteDelete)}</button>` : '<span></span>'}
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" class="cancel-note-btn px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs transition">${escapeHtml(t.noteCancel)}</button>
+                    <button type="button" data-room="${room.num}" class="save-note-btn px-3 py-1.5 rounded-lg bg-gold hover:bg-goldLight text-navy text-xs font-bold transition">${escapeHtml(t.noteSave)}</button>
+                  </div>
+                </div>
+              </div>
+            `
+            : `
+              <div class="mt-3 rounded-xl ${noteObj ? 'bg-amber-500/15 border border-amber-500/35' : 'bg-navy/50 border border-white/5'} p-2.5">
+                ${noteObj ? `
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[11px] font-bold text-amber-300 inline-flex items-center gap-1"><i class="fa-solid fa-cloud"></i> ${escapeHtml(t.noteLabel)}</span>
+                    <span class="text-[10px] text-amber-200/75 font-num">${escapeHtml(noteObj.updatedAt)}</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-amber-100 whitespace-pre-wrap mb-2">${escapeHtml(noteObj.text)}</p>
+                ` : ''}
+                <div class="flex items-center justify-end gap-2">
+                  ${noteObj ? `<button type="button" data-room="${room.num}" class="delete-note-btn text-[11px] text-rose-300 hover:text-rose-200 font-medium transition">${escapeHtml(t.noteDelete)}</button>` : ''}
+                  <button type="button" data-room="${room.num}" class="start-edit-note-btn inline-flex items-center gap-1 text-xs font-semibold ${noteObj ? 'text-amber-300 hover:text-amber-200' : 'text-slate-300 hover:text-goldLight'} transition">
+                    <i class="fa-solid ${noteObj ? 'fa-pen' : 'fa-plus'}"></i>
+                    <span>${escapeHtml(noteObj ? t.noteEdit : t.noteAdd)}</span>
+                  </button>
+                </div>
+              </div>
+            `;
+
+          return `
+            <article class="glass-card rounded-2xl p-4 sm:p-5 border ${cardBorder} transition shadow-lg shadow-black/25 flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-3">
+                  <div>
+                    <div class="flex items-baseline gap-2">
+                      <h2 class="text-3xl font-extrabold text-white font-num tracking-tight">${room.num}</h2>
+                      <span class="px-2 py-0.5 rounded-md bg-white/10 text-slate-200 text-xs font-semibold">${escapeHtml(t.floorWord)} ${room.floor}</span>
+                    </div>
+                    <div class="text-xs font-bold text-gold mt-1">${escapeHtml(room.cat)}</div>
+                  </div>
+                  <div class="bg-navy/80 border border-white/10 rounded-xl px-2.5 py-1.5 text-center shrink-0">
+                    <span class="block text-[10px] text-slate-400 leading-none mb-0.5">${escapeHtml(t.cardSize)}</span>
+                    <span class="text-xs font-bold text-white font-num">${escapeHtml(room.size)} ${escapeHtml(t.sqmUnit)}</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 text-xs sm:text-sm bg-navy/60 border border-white/5 rounded-xl px-3 py-2 mb-2.5">
+                  <i class="fa-solid fa-eye text-gold/80"></i>
+                  <span class="text-slate-400">${escapeHtml(t.cardView)}</span>
+                  <span class="font-medium text-slate-100">${escapeHtml(displayView)}</span>
+                </div>
+
+                ${room.notes ? `<p class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-2.5">${escapeHtml(room.notes)}</p>` : ''}
+                ${badges.length ? `<div class="flex flex-wrap gap-1.5 mb-1">${badges.join('')}</div>` : ''}
+              </div>
+              ${inlineNoteHtml}
+            </article>
+          `;
+        }).join('');
+      }
+
+      function resetAllFilters() {
+        state.search = '';
+        state.chip = 'all';
+        state.floor = 'all';
+        state.category = 'all';
+        roomSearchInput.value = '';
+        floorSelect.value = 'all';
+        categorySelect.value = 'all';
+        updateChipUI();
+        renderRooms();
+      }
+
+      // ---------- 13. MODAL HELPERS ----------
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+        if (id === 'taxiModal') renderTaxiTable(taxiSearchInput.value);
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop').forEach(m => {
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        });
+        document.body.classList.remove('overflow-hidden');
+      }
+
+      // ---------- 14. EVENT LISTENERS ----------
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyLanguage(btn.getAttribute('data-lang')));
+      });
+
+      document.querySelectorAll('.open-modal-btn').forEach(btn => {
+        btn.addEventListener('click', () => openModal(btn.getAttribute('data-modal-target')));
+      });
+
+      document.querySelectorAll('.close-modal-btn').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', e => {
+          if (e.target === backdrop) closeModal(backdrop.id);
+        });
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeAllModals();
+      });
+
+      connectingContent.addEventListener('click', e => {
+        const btn = e.target.closest('.jump-room-btn');
+        if (!btn) return;
+        const target = btn.getAttribute('data-jump-room');
+        closeAllModals();
+        state.search = target;
+        state.chip = 'all';
+        state.floor = 'all';
+        state.category = 'all';
+        roomSearchInput.value = target;
+        floorSelect.value = 'all';
+        categorySelect.value = 'all';
+        updateChipUI();
+        renderRooms();
+      });
+
+      roomSearchInput.addEventListener('input', e => {
+        state.search = e.target.value;
+        renderRooms();
+      });
+
+      clearRoomSearchBtn.addEventListener('click', () => {
+        state.search = '';
+        roomSearchInput.value = '';
+        roomSearchInput.focus();
+        renderRooms();
+      });
+
+      floorSelect.addEventListener('change', e => {
+        state.floor = e.target.value;
+        renderRooms();
+      });
+
+      categorySelect.addEventListener('change', e => {
+        state.category = e.target.value;
+        renderRooms();
+      });
+
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chip = btn.getAttribute('data-chip');
+          updateChipUI();
+          renderRooms();
+        });
+      });
+
+      resetFiltersBtn.addEventListener('click', resetAllFilters);
+      emptyResetBtn.addEventListener('click', resetAllFilters);
+
+      taxiSearchInput.addEventListener('input', e => {
+        renderTaxiTable(e.target.value);
+      });
+
+      // Inline staff notes delegation (cloud + localStorage)
+      roomsGrid.addEventListener('click', e => {
+        const editBtn = e.target.closest('.start-edit-note-btn');
+        if (editBtn) {
+          editingNoteRoomNum = Number(editBtn.getAttribute('data-room'));
+          renderRooms();
+          const activeTextarea = roomsGrid.querySelector('.inline-note-textarea');
+          if (activeTextarea) activeTextarea.focus();
+          return;
+        }
+
+        const cancelBtn = e.target.closest('.cancel-note-btn');
+        if (cancelBtn) {
+          editingNoteRoomNum = null;
+          renderRooms();
+          return;
+        }
+
+        const saveBtn = e.target.closest('.save-note-btn');
+        if (saveBtn) {
+          const roomNum = Number(saveBtn.getAttribute('data-room'));
+          const card = saveBtn.closest('article');
+          const textarea = card ? card.querySelector('.inline-note-textarea') : null;
+          const text = textarea ? textarea.value.trim() : '';
+          saveRoomNote(roomNum, text);
+          editingNoteRoomNum = null;
+          renderRooms();
+          return;
+        }
+
+        const deleteBtn = e.target.closest('.delete-note-btn');
+        if (deleteBtn) {
+          const roomNum = Number(deleteBtn.getAttribute('data-room'));
+          saveRoomNote(roomNum, '');
+          editingNoteRoomNum = null;
+          renderRooms();
+        }
+      });
+
+      // ---------- 15. INITIALIZE ----------
+      applyLanguage(currentLang);
+      initFirebaseSync();
+    })();
+  </script>
+</body>
+</html>
